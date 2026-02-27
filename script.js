@@ -12,7 +12,7 @@ let items=JSON.parse(localStorage.getItem("items"))||[];
 function renderList(filteredItems = items){
     list.innerHTML = "";
     
-    filteredItems.forEach((item, index) => {
+    filteredItems.forEach((item) => {
         const li = document.createElement('li');
 
         li.innerHTML = `<span>
@@ -23,14 +23,14 @@ function renderList(filteredItems = items){
         const delBtn = document.createElement('button');
         delBtn.textContent = "X";
         delBtn.addEventListener("click", () => {
-            removeItem(index);
+            removeItem(item.id);
         }); 
 
         const editBtn = document.createElement("button");
         editBtn.textContent = "Edit";
         editBtn.style.background = "orange";
         editBtn.addEventListener("click", () => {
-            editItem(index);
+            editItem(item.id);
         });
 
         li.appendChild(editBtn);
@@ -51,6 +51,7 @@ addBtn.addEventListener('click', ()  => {
 
     if(value !== ''){
         const newItem = {
+            id: Date.now(),
             name: value, 
             date: new Date().toLocaleString()
         };
@@ -63,16 +64,18 @@ addBtn.addEventListener('click', ()  => {
 });
 
 
-function removeItem(index){
-    items.splice(index, 1);
+function removeItem(id){
+    items = items.filter(item => item.id !== id);
     renderList();
 }
 
-function editItem(index){
-    const newName = prompt("Edit item:", items[index].name);
+function editItem(id){
+    const item =items.find(item => item.id === id);
+
+    newName = prompt("Edit item:", item.name);
 
     if(newName !== null && newName.trim() !==""){
-        items[index].name = newName.trim();
+        item.name = newName.trim();
         renderList();
     }
 }
@@ -104,7 +107,7 @@ input.addEventListener('keypress', (e) => {
 searchInput.addEventListener("input", () => {
     const searchValue = searchInput.value.toLowerCase();
 
-    const filtered = items.filter((item) => 
+    const filtered = items.filter(item => 
         item.name.toLowerCase().includes(searchValue)
 );
 
